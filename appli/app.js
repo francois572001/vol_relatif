@@ -345,7 +345,7 @@ function ecranPlus() {
       <p><b>Mac</b> : dans Chrome, même icône. Dans Safari, Fichier, puis « Ajouter au Dock ».</p>`}</section>`}
     <section class="carte"><h2>Soutenir l'application</h2>
       <p>Offre-moi un café (ou une bière), si tu trouves cette application utile et que tu veux m'encourager à l'améliorer.</p>
-      <a class="btn fort lien" href="https://paypal.me/etrexVista/5" target="_blank" rel="noopener noreferrer">&#9749; Offrir un café</a>
+      <a class="btn fort lien" href="https://paypal.me/etrexVista/4" target="_blank" rel="noopener noreferrer">&#9749; Offrir un café</a>
       <p class="doux petit">paypal.me/etrexVista/5</p></section>
     <section class="carte"><h2>Version ${VERSION_APPLI}</h2>
       <p class="doux" id="etatMaj" role="status">L'application fonctionne sans internet et se met à jour quand une connexion est disponible.</p>
