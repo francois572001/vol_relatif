@@ -279,13 +279,11 @@ function serie(s, liste) {
     const f = liste[n];
     const props = melange([f, ...melange(s.liste.filter(x => x !== f)).slice(0, etat.choix - 1)]);
     entete(`Apprendre ${s.titre}`, quitter);
-    vue.innerHTML = `
-      <div class="avance"><span>${s.mot} ${n + 1} sur ${liste.length}</span><span id="justes"></span></div>
-      <div class="question"><div><div class="grande"></div>
-      ${s.blocs ? '<div class="rang revoir"><button class="btn" id="rejouer">&#9654; Revoir la séquence</button></div>' : ''}</div>
+    vue.innerHTML = `<div class="quiz">
+      <div class="avance"><span>${s.mot} ${n + 1} sur ${liste.length}</span>${s.blocs ? '<button class="btn" id="rejouer">&#9654; Revoir</button>' : ''}<span id="justes"></span></div>
+      <div class="question"><div class="grande"></div>
       <div><div class="choix">${props.map(x => `<button class="btn" data-k="${s.cle(x)}">${s.nom(x)}</button>`).join('')}</div>
-      <p class="verdict" role="status"></p>
-      <div class="rang"><button class="btn fort" id="suite" hidden>${n + 1 < liste.length ? `${s.mot} suivant${s.blocs ? '' : 'e'}` : 'Voir le résultat'}</button></div></div></div>`;
+      <div class="issue"><p class="verdict" role="status"></p><button class="btn fort" id="suite" hidden>${n + 1 < liste.length ? `${s.mot} suivant${s.blocs ? '' : 'e'}` : 'Voir le résultat'}</button></div></div></div></div>`;
     const cadre = $('.grande');
     let nommer = false; // le nom n'apparaît qu'après la réponse
     s.montrer(cadre, f, nommer);

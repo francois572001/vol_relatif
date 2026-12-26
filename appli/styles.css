@@ -95,24 +95,36 @@ p { margin: 0 0 10px; }
 .plein .planche { flex: 1; min-height: 0; display: grid; place-content: center; gap: 6px; overflow: auto; }
 
 /* apprentissage */
-.revoir { margin: 8px 0 0; }
 .reglage { margin-bottom: 18px; }
 .reglage label { display: flex; justify-content: space-between; font-weight: 600; }
 .reglage output { font-size: 20px; color: var(--accent); }
 input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
-.choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; max-width: 620px; margin: 12px auto; }
-.choix .btn { text-align: left; }
+/* la question tient dans l'écran : la figure prend la hauteur laissée par les réponses */
+.quiz { display: flex; flex-direction: column; min-height: min-content; --autour: 92px; height: calc(100vh - var(--autour) - var(--nav) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+@supports (height: 100dvh) { .quiz { height: calc(100dvh - var(--autour) - var(--nav) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
+.question { flex: 1 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.quiz .grande { position: relative; flex: 1 0 130px; min-width: 0; max-width: 620px; max-height: 620px; }
+.quiz .grande .fig { position: absolute; inset: 0; height: 100%; }
+.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 620px; margin: 0 auto; }
+.choix .btn { text-align: left; font-size: 15px; line-height: 1.2; padding: 4px 10px; overflow-wrap: anywhere; }
+.issue { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; margin-top: 8px; }
+#suite { flex: none; }
 .choix .juste { border: 2px solid var(--ok); color: var(--ok); opacity: 1; }
 .choix .faux { border: 2px solid var(--ko); color: var(--ko); opacity: 1; }
-.avance { display: flex; justify-content: space-between; max-width: 620px; margin: 0 auto 8px; }
+.avance { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 620px; margin: 0 auto 8px; }
 .verdict { text-align: center; font-weight: 700; min-height: 24px; margin: 0; }
 .score { font-size: 44px; font-weight: 700; text-align: center; margin: 0; }
 #suite { scroll-margin-bottom: calc(var(--nav) + 20px + env(safe-area-inset-bottom)); }
 /* paysage sur téléphone : figure et réponses côte à côte */
+@media (max-width: 340px) { .quiz .choix .btn { font-size: 14px; padding: 4px 8px; } }
 @media (orientation: landscape) and (max-height: 560px) {
-  .question { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .question { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 12px; }
+  .quiz { --autour: 70px; margin: -6px 0 -16px; }
+  .quiz .avance { margin-bottom: 4px; }
+  .quiz .avance .btn { min-height: 40px; padding: 4px 16px; }
+  .quiz .choix .btn { font-size: 14px; min-height: 44px; }
+  .quiz .grande { height: 100%; max-width: none; }
   .grande { max-width: calc(100vh - 170px); min-width: 0; }
-  .choix { margin: 0; }
   .bloc { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 16px; }
   .bloc .grande { grid-column: 1; grid-row: 1 / 5; width: calc(100vh - 150px); max-width: none; }
   .bloc .nom, .bloc .etapes, .bloc .explic, .bloc .rang { grid-column: 2; margin: 0 0 10px; max-width: none; }
