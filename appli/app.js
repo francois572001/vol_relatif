@@ -191,8 +191,22 @@ function ecranProgramme() {
   sur('bouge', v => { const [i, d] = v.split(',').map(Number); [p[i], p[i + d]] = [p[i + d], p[i]]; });
   if (p.length) {
     $('#voir').onclick = () => { location.hash = '#/voir'; };
-    $('#vider').onclick = () => { if (confirm(`Vider le programme ${etat.discipline} ?`)) { etat.programmes[etat.discipline] = []; change(); } };
+    $('#vider').onclick = () => { demander(`Vider le programme ${etat.discipline} ?`, 'Vider', () => { etat.programmes[etat.discipline] = []; change(); }); };
   }
+}
+
+// Question de confirmation : celle du navigateur (confirm) affiche toujours l'adresse du site
+function demander(question, action, faire) {
+  const d = document.createElement('dialog');
+  d.className = 'demande';
+  d.setAttribute('aria-labelledby', 'demande');
+  d.innerHTML = `<form method="dialog"><p id="demande">${question}</p>
+    <div class="bascule"><button class="btn" value="" autofocus>Annuler</button><button class="btn fort" value="oui">${action}</button></div></form>`;
+  const fermer = () => d.close('');
+  addEventListener('hashchange', fermer); // bouton Retour du téléphone
+  d.onclose = () => { removeEventListener('hashchange', fermer); d.remove(); if (d.returnValue === 'oui') faire(); };
+  document.body.append(d);
+  d.showModal();
 }
 
 // Tout le programme sur un seul écran, avec les cases les plus grandes possible
@@ -328,6 +342,14 @@ let invite = null; // proposition d'installation de Chrome / Edge
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; if (location.hash === '#/plus') afficher(); });
 addEventListener('appinstalled', () => { invite = null; if (location.hash === '#/plus') afficher(); });
 
+// Mail prérempli : l'utilisateur écrit et envoie lui-même, depuis sa messagerie. L'adresse est dans version.js.
+function lienMail() {
+  const u = navigator.userAgent;
+  const appareil = /Android/.test(u) ? 'Android' : /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Mac/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Windows/.test(u) ? 'PC Windows' : /Mac/.test(u) ? 'Mac' : 'autre';
+  const corps = `Bonjour,\r\n\r\n\r\n\r\nAppareil : ${appareil}`;
+  return `mailto:${ADRESSE_MAIL}?subject=${encodeURIComponent(`Vol relatif ${VERSION_APPLI}`)}&body=${encodeURIComponent(corps)}`;
+}
+
 function ecranPlus() {
   entete('Plus');
   const installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -341,6 +363,10 @@ function ecranPlus() {
       <p><b>iPhone, iPad</b> : dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».</p>
       <p><b>PC</b> : dans Chrome ou Edge, icône d'installation dans la barre d'adresse.</p>
       <p><b>Mac</b> : dans Chrome, même icône. Dans Safari, Fichier, puis « Ajouter au Dock ».</p>`}</section>`}
+    ${ADRESSE_MAIL ? `<section class="carte"><h2>Envoyer un commentaire</h2>
+      <p>Une erreur, une idée, un avis ? Écris-moi. La version de l'application et le type d'appareil sont déjà indiqués dans le mail.</p>
+      <a class="btn fort lien" id="mail" href="${lienMail()}">&#9993; Écrire un mail</a>
+      <p class="doux petit">${ADRESSE_MAIL}</p></section>` : ''}
     <section class="carte"><h2>Soutenir l'application</h2>
       <p>Offre-moi un café (ou une bière), si tu trouves cette application utile et que tu veux m'encourager à l'améliorer.</p>
       <a class="btn fort lien" href="https://paypal.me/etrexVista/4" target="_blank" rel="noopener noreferrer">&#9749; Offrir un café</a>
