@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vol relatif</title>
+  <meta name="description" content="Figures de vol relatif en parachutisme : consulter, préparer un programme, apprendre.">
+  <meta name="theme-color" content="#14365d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="haut">
+    <button id="retour" class="ico-btn" aria-label="Retour" hidden>&#8592;</button>
+    <h1 id="titre">Vol relatif</h1>
+    <div id="actions"></div>
+  </header>
+  <main id="vue"></main>
+  <nav class="onglets" aria-label="Navigation principale">
+    <a href="#/figures" data-o="figures"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Figures</span></a>
+    <a href="#/blocs" data-o="blocs"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/></svg><span>Blocs</span></a>
+    <a href="#/programme" data-o="programme"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg><span>Programme</span></a>
+    <a href="#/apprendre" data-o="apprendre"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.7M12 17v.1"/><circle cx="12" cy="12" r="9"/></svg><span>Apprendre</span></a>
+    <a href="#/plus" data-o="plus"><svg viewBox="0 0 24 24"><path d="M12 5v.1M12 12v.1M12 19v.1" stroke-width="3.5"/></svg><span>Plus</span></a>
+  </nav>
+  <div id="maj" role="status" hidden><span>Nouvelle version disponible.</span><button class="btn" type="button">Actualiser</button></div>
+  <script src="version.js"></script>
+  <script src="figures.js"></script>
+  <script src="blocs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

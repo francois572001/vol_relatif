@@ -1,0 +1,253 @@
+'use strict';
+/* Blocs du VR4, relevés sur la planche française VR4_Blocs_new_20.jpg.
+   n : numéro. dep / arr : noms des figures de départ et d'arrivée ( | = retour à la ligne).
+   n1 : true pour les blocs proposés seulement en N1.
+   Un bloc sans « d » n'est pas encore dessiné. Dans d, avec le même format que les figures (figures.js) :
+     dep, arr : figures de départ et d'arrivée (p, g, m) ; sans arr, l'arrivée est identique au départ
+     inter    : position écartée, avant les rotations (p, g, m)
+     rot      : [chuteurs qui tournent ensemble, angle], angle positif = sens des aiguilles d'une montre
+     fleches  : flèches de l'inter : centre c, rayon r, angles de / a (0 = droite, 90 = bas), texte t, ou : place du texte (facultatif),
+                deux : true pour une pointe à chaque bout (sens au choix)
+     haut     : facultatif, chuteurs qui passent au-dessus des autres pendant les rotations
+     ref      : facultatif, sans rot : numéro du chuteur sur lequel les autres se repèrent (voir accompagner)
+     orbite   : facultatif, angle dont les groupes se contournent autour du centre pendant les rotations
+     fluide   : facultatif, true = rapprochement progressif, qui ralentit avec la rotation
+     fin      : facultatif, de 0 à 1 : à partir de cette fraction de la rotation, les groupes se rapprochent en tournant
+                et la rotation s'achève directement dans la position d'arrivée, prises faites (0.6 par défaut)
+     txt      : explication du mouvement */
+const VR4_BLOCS = [
+  { n: 1, dep: 'MOLAR', arr: 'MOLAR', d: {
+    dep: { p: [[228, 102, 42], [280, 165, 312], [138, 200, 42], [190, 263, 312]],
+      g: ['3L>1Lj.7', '3R>1Rj.7', '2L>1Rj', '2R>1Rb', '4L>3Rj', '4R>3Rb'] },
+    inter: { p: [[242, 88, 42], [294, 151, 312], [124, 214, 42], [176, 277, 312]],
+      g: ['2L>1Rj', '2R>1Rb', '4L>3Rj', '4R>3Rb'] },
+    rot: [[[1, 2], -360], [[3, 4], 360]], haut: [1, 2], fin: 0.7, fluide: true,
+    fleches: [{ c: [268, 120], r: 135, de: 20, a: -30, t: '360°', ou: [362, 108] }, { c: [150, 246], r: 120, de: 75, a: 125, t: '360°', ou: [128, 328] }],
+    txt: "Rouge et vert font ensemble un tour complet dans le sens inverse des aiguilles d'une montre. Bleu et noir font ensemble un tour complet dans le sens des aiguilles. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 2, dep: 'SIDEBODY|DONUT', arr: 'SIDE FLAKE|DONUT', d: {
+    dep: { p: [[197, 123, 180], [188, 203, 270], [147, 301, 145], [254, 287, 38]],
+      g: ['1L>2Rj.2', '1R>2Rb.0', '2L>3Lj.45', '3L>4Lj.45', '4L>2Lj.45'] },
+    inter: { p: [[197, 80, 180], [188, 203, 270], [147, 301, 145], [254, 287, 38]],
+      g: ['2L>3Lj.45', '3L>4Lj.45', '4L>2Lj.45'], m: { '1L': [40, -27], '1R': [40, 27], '2R': [46, 30], '3R': [46, 30], '4R': [46, 30] } },
+    arr: { p: [[196, 138, 90], [188, 203, 270], [147, 301, 145], [254, 287, 38]],
+      g: ['1R>2Rj', '2R>1Rj', '2L>3Lj.45', '3L>4Lj.45', '4L>2Lj.45'] },
+    rot: [[[1], -90], [[2, 3, 4], 360]],
+    fleches: [{ c: [197, 80], r: 70, de: 60, a: -15, t: '90°' }, { c: [196, 264], r: 134, de: 130, a: 225, t: '360°' }],
+    txt: "Vert, bleu et noir font ensemble un tour complet dans le sens des aiguilles d'une montre. Rouge fait un quart de tour dans le sens inverse.",
+  } },
+  // bloc 3 : relevé sur l'image de vivelachute.org, tourné pour mettre rouge en haut au départ
+  { n: 3, dep: 'SIDEFLAKE|OPAL', arr: 'TURF', n1: true, d: {
+    dep: { p: [[194, 111, 270], [257, 275, 143], [202, 176, 90], [142, 254, 43]],
+      g: ['1L>3Lj', '3L>1Lj', '3R>2Lj.6', '4L>3Rj.6', '4R>2Rj.6'] },
+    inter: { p: [[194, 71, 270], [257, 295, 143], [202, 196, 90], [142, 274, 43]],
+      g: ['3R>2Lj.6', '4L>3Rj.6', '4R>2Rj.6'] },
+    arr: { p: [[223, 122, 90], [143, 195, 323], [198, 294, 270], [258, 216, 223]],
+      g: ['3R>2Lj.6', '4L>3Rj.6', '4R>2Rj.6', '2R>1Rj.6', '1R>4Rj.5'] },
+    rot: [[[1], -540], [[2, 3, 4], -180]], haut: [1], fin: 0.75,
+    fleches: [{ c: [194, 71], r: 95, de: 210, a: 160, t: '540°' }, { c: [200, 255], r: 138, de: 12, a: -30, t: '180°' }],
+    txt: "Rouge fait seul un tour et demi dans le sens inverse des aiguilles d'une montre. Vert, bleu et noir font ensemble un demi-tour, dans le même sens. Rouge passe au-dessus des trois autres.",
+  } },
+  // bloc 4 : relevé sur l'image de vivelachute.org, pas sur la planche
+  { n: 4, dep: 'MONOPOD', arr: 'MONOPOD', d: {
+    dep: { p: [[200, 72, 0], [200, 197, 0], [149, 322, 60], [263, 314, 285]],
+      g: ['2L>1Lj.7', '2R>1Rj.7', '3L>2Lj.6', '4R>2Rj.6', '3R=4L'] },
+    inter: { p: [[200, 56, 0], [200, 213, 0], [149, 338, 60], [263, 330, 285]],
+      g: ['3L>2Lj.6', '4R>2Rj.6', '3R=4L'] },
+    rot: [[[1], 360], [[2, 3, 4], -360]], haut: [1],
+    fleches: [{ c: [200, 56], r: 96, de: -38, a: 38, t: '360°' }, { c: [204, 294], r: 132, de: -10, a: -55, t: '360°' }],
+    txt: "Rouge fait un tour complet dans le sens des aiguilles d'une montre. Vert, bleu et noir font ensemble un tour complet dans le sens inverse. Rouge passe au-dessus des trois autres.",
+  } },
+  // bloc 5 : positions relevées sur l'image de vivelachute.org, croisement sur l'animation de Fastrax,
+  // vu en tournant d'un quart de tour à droite pour arriver dans le même sens que sur l'image
+  { n: 5, dep: 'OPAL', arr: 'OPAL', n1: true, d: {
+    dep: { p: [[128, 143, 306], [147, 255, 56], [253, 145, 306], [272, 257, 56]],
+      g: ['3L>1Rj.6', '2L>1Lj.6', '2R>4Lj.6', '4L>3Lj.6'] },
+    inter: { p: [[98, 113, 306], [117, 225, 56], [283, 175, 306], [302, 287, 56]],
+      g: ['2L>1Lj.6', '4L>3Lj.6'] },
+    arr: { p: [[253, 145, 306], [272, 257, 56], [128, 143, 306], [147, 255, 56]],
+      g: ['1L>3Rj.6', '2L>1Lj.6', '4R>2Lj.6', '4L>3Lj.6'] },
+    rot: [[[1, 2], 0], [[3, 4], 0]], orbite: 180, haut: [1, 2], fin: 0.82,
+    fleches: [{ c: [200, 200], r: 175, de: 265, a: 310, t: '' }, { c: [200, 200], r: 175, de: 85, a: 130, t: '' }],
+    txt: "Rouge/vert et bleu/noir gardent leur prise. Les deux paires échangent leurs places en se contournant dans le sens des aiguilles d'une montre, sans changer d'orientation. Rouge/vert passe au-dessus de bleu/noir.",
+  } },
+  { n: 6, dep: 'STARDIAN', arr: 'STARDIAN', d: {
+    dep: { p: [[200, 130, 90], [288, 198, 270], [111, 198, 90], [199, 287, 0]],
+      g: ['3L>1Rj.2', '1R=2R', '3R=4L', '2L=4R'] },
+    inter: { p: [[233, 97, 90], [321, 165, 270], [78, 231, 90], [166, 320, 0]],
+      g: ['1R=2R', '3R=4L'] },
+    rot: [[[1, 2], 360], [[3, 4], 360]], haut: [1, 2], fin: 0.7, fluide: true,
+    fleches: [{ c: [277, 131], r: 120, de: 46, a: 104, t: '360°' }, { c: [122, 276], r: 120, de: 226, a: 284, t: '360°' }],
+    txt: "Rouge et vert font ensemble un tour complet dans le sens des aiguilles d'une montre. Bleu et noir font ensemble un tour complet, dans le même sens. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 7, dep: 'SIDEBUDDIES', arr: 'SIDEBUDDIES', d: {
+    dep: { p: [[224, 78, 135], [272, 138, 225], [128, 262, 45], [176, 322, 315]],
+      g: ['1L>2Rj', '1R>2Rb', '4L>3Rj', '4R>3Rb'] },
+    inter: { p: [[200, 90, 135], [310, 200, 225], [90, 200, 45], [200, 310, 315]], g: [] },
+    rot: [[[1], 360], [[2], -360], [[3], -360], [[4], 360]],
+    fleches: [{ c: [200, 90], r: 92, de: -62, a: 0, t: '360°' }, { c: [310, 200], r: 92, de: 80, a: 18, t: '360°' },
+      { c: [90, 200], r: 92, de: 280, a: 218, t: '360°' }, { c: [200, 310], r: 92, de: 118, a: 180, t: '360°' }],
+    txt: "Chacun fait seul un tour complet : rouge et noir dans le sens des aiguilles d'une montre, vert et bleu dans le sens inverse.",
+  } },
+  { n: 8, dep: 'CANADIAN|TEE', arr: 'CANADIAN|TEE', d: {
+    dep: { p: [[230, 108, 62], [292, 176, 32], [176, 227, 42], [133, 332, 346]],
+      g: ['1R=2L', '3L>1Rj.7', '3R>2Lj.4', '4L>3Lj.7', '4R>3Rj.2'] },
+    inter: { p: [[247, 91, 62], [309, 159, 32], [159, 244, 42], [116, 349, 346]],
+      g: ['1R=2L', '4L>3Lj.7', '4R>3Rj.2'] },
+    rot: [[[1, 2], 360], [[3, 4], -360]], haut: [1, 2],
+    fleches: [{ c: [278, 125], r: 120, de: 20, a: 68, t: '360°', deux: true }, { c: [138, 297], r: 120, de: -10, a: 45, t: '360°', deux: true }],
+    txt: "Rouge et vert font ensemble un tour complet, bleu et noir aussi. Le sens est au choix : l'animation montre rouge et vert dans le sens des aiguilles d'une montre, bleu et noir dans le sens inverse. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 9, dep: 'CAT+ACCORD', arr: 'CAT+ACCORD', d: {
+    dep: { p: [[260, 89, 225], [306, 135, 45], [112, 212, 135], [204, 304, 135]],
+      g: ['1L>2Lj', '2L>1Lj', '3L>4Lj', '3R>4Rj'] },
+    inter: { p: [[229, 58, 225], [337, 166, 45], [97, 197, 135], [219, 319, 135]], g: [] },
+    arr: { p: [[260, 89, 45], [306, 135, 225], [112, 212, 315], [204, 304, 315]],
+      g: ['1R>2Rj', '2R>1Rj', '4L>3Lj', '4R>3Rj'] },
+    rot: [[[1], -180], [[2], -180], [[3], -180], [[4], -180]],
+    fleches: [{ c: [229, 58], r: 92, de: 215, a: 155, t: '180°', ou: [100, 55] }, { c: [337, 166], r: 92, de: 85, a: 25, t: '180°' },
+      { c: [97, 197], r: 92, de: 165, a: 105, t: '180°', ou: [26, 306] }, { c: [219, 319], r: 92, de: 165, a: 105, t: '180°', ou: [108, 390] }],
+    txt: "Chacun fait seul un demi-tour dans le sens inverse des aiguilles d'une montre. Au départ, bleu tient noir ; à l'arrivée, c'est noir qui tient bleu.",
+  } },
+  // bloc 10 : relevé sur l'image de vivelachute.org
+  { n: 10, dep: 'DIAMOND', arr: 'BUNYIP', n1: true, d: {
+    dep: { p: [[200, 94, 0], [256, 200, 0], [144, 200, 0], [200, 306, 0]],
+      g: ['3R>1Lj.6', '2L>1Rj.6', '4L>3Rj.6', '4R>2Lj.6'] },
+    inter: { p: [[254, 72, 0], [310, 178, 0], [90, 222, 0], [146, 328, 0]],
+      g: ['2L>1Rj.6', '4L>3Rj.6'] },
+    arr: { p: [[260, 262, 180], [204, 156, 180], [140, 138, 0], [196, 244, 0]],
+      g: ['4L>3Rj.6', '2L>1Rj.6', '3R>2Rj.6', '2R>3Rj.6', '4R>1Rj.6', '1R>4Rj.6'] },
+    rot: [[[1, 2], 180], [[3, 4], -360]], haut: [1, 2], fluide: true,
+    fleches: [{ c: [282, 125], r: 108, de: -55, a: -8, t: '180°' }, { c: [118, 275], r: 108, de: 170, a: 118, t: '360°' }],
+    txt: "Rouge et vert font ensemble un demi-tour dans le sens des aiguilles d'une montre. Bleu et noir font ensemble un tour complet dans le sens inverse. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 11, dep: 'PHOTON', arr: 'PHOTON', d: {
+    dep: { p: [[222, 140, 45], [268, 186, 225], [105, 199, 90], [213, 270, 270]],
+      g: ['1R>2Rj', '2R>1Rj', '3R=4R', '3L>1Lj.5', '2L>4Rj.1'] },
+    inter: { p: [[254, 108, 45], [300, 154, 225], [73, 231, 90], [181, 302, 270]],
+      g: ['1R>2Rj', '2R>1Rj', '3R=4R'] },
+    rot: [[[1, 2], -360], [[3, 4], -360]], haut: [1, 2], fin: 0.65, fluide: true,
+    fleches: [{ c: [277, 131], r: 120, de: 60, a: 10, t: '360°' }, { c: [127, 267], r: 120, de: 170, a: 105, t: '360°', ou: [66, 322] }],
+    txt: "Rouge et vert font ensemble un tour complet dans le sens inverse des aiguilles d'une montre. Bleu et noir font ensemble un tour complet, dans le même sens. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  // bloc 12 : relevé sur l'image de vivelachute.org ; l'arrivée y est dessinée un quart de tour plus à gauche
+  { n: 12, dep: 'BUNDY', arr: 'BUNDY', n1: true, d: {
+    dep: { p: [[208, 72, 90], [192, 138, 270], [208, 204, 90], [198, 281, 0]],
+      g: ['1R>2Rj.6', '2R>1Rj.6', '2L>3Lj.6', '3L>2Lj.6', '4L>3Rj.1', '4R>3Rb.0'] },
+    inter: { p: [[208, 50, 90], [192, 116, 270], [208, 226, 90], [198, 303, 0]],
+      g: ['1R>2Rj.6', '2R>1Rj.6', '4L>3Rj.1', '4R>3Rb.0'] },
+    arr: { p: [[192, 138, 270], [208, 72, 90], [208, 204, 90], [198, 281, 0]],
+      g: ['1R>2Rj.6', '2R>1Rj.6', '1L>3Lj.6', '3L>1Lj.6', '4L>3Rj.1', '4R>3Rb.0'] },
+    rot: [[[1, 2], 540], [[3, 4], 360]], haut: [1, 2], fluide: true,
+    fleches: [{ c: [200, 83], r: 120, de: -22, a: 28, t: '540°' }, { c: [203, 266], r: 120, de: 158, a: 208, t: '360°' }],
+    txt: "Rouge et vert font ensemble un tour et demi dans le sens des aiguilles d'une montre. Bleu et noir font ensemble un tour complet, dans le même sens. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 13, dep: 'MIXED|ACCORDION', arr: 'MIXED|ACCORDION', d: {
+    dep: { p: [[96, 98, 90], [194, 168, 270], [206, 232, 90], [304, 302, 270]],
+      g: ['1R=2R', '3R=4R', '2L>3Lj', '3L>2Lj'] },
+    inter: { p: [[96, 76, 90], [194, 146, 270], [206, 254, 90], [304, 324, 270]],
+      g: ['1R=2R', '3R=4R'] },
+    rot: [[[1, 2], 360], [[3, 4], 360]], haut: [1, 2],
+    fleches: [{ c: [145, 111], r: 125, de: -62, a: -12, t: '360°', deux: true }, { c: [255, 289], r: 125, de: 118, a: 168, t: '360°', deux: true }],
+    txt: "Rouge et vert font ensemble un tour complet, bleu et noir aussi. Le sens est au choix : l'animation montre les deux paires dans le sens des aiguilles d'une montre, rouge et vert passant au-dessus de bleu et noir.",
+  } },
+  // bloc 14 : relevé sur l'image de vivelachute.org, pas sur la planche
+  { n: 14, dep: 'BIPOLE', arr: 'BIPOLE', d: {
+    dep: { p: [[200, 126, 180], [307, 200, 90], [93, 200, 270], [200, 274, 0]],
+      g: ['1R>3Rj.7', '1L>2Lj.7', '4L>3Lj.7', '4R>2Rj.7'] },
+    inter: { p: [[200, 88, 180], [312, 200, 90], [88, 200, 270], [200, 312, 0]], g: [] },
+    arr: { p: [[200, 93, 0], [274, 200, 270], [126, 200, 90], [200, 307, 180]],
+      g: ['3L>1Lj.7', '2R>1Rj.7', '3R>4Rj.7', '2L>4Lj.7'] },
+    rot: [[[1], -540], [[2], 540], [[3], 540], [[4], -540]],
+    fleches: [{ c: [200, 88], r: 92, de: 208, a: 152, t: '540°', ou: [68, 92] }, { c: [312, 200], r: 92, de: 242, a: 298, t: '540°' },
+      { c: [88, 200], r: 92, de: 62, a: 118, t: '540°' }, { c: [200, 312], r: 92, de: 28, a: -28, t: '540°', ou: [332, 316] }],
+    txt: "Chacun fait seul un tour et demi : rouge et noir dans le sens inverse des aiguilles d'une montre, vert et bleu dans le sens des aiguilles.",
+  } },
+  { n: 15, dep: 'CATERPILLAR', arr: 'CATERPILLAR', d: {
+    dep: { p: [[178, 95, 45], [262, 341, 270], [133, 192, 0], [168, 294, 318]],
+      g: ['3L>1Lj.5', '3R>1Rj.5', '4L>3Lj.5', '4R>3Rj.5', '2L>4Lj.5', '2R>4Rj.5'] },
+    inter: { p: [[180, 78, 45], [273, 350, 270], [92, 180, 0], [133, 288, 318]], g: [] },
+    rot: [[[1], -360], [[2], -360], [[3], -360], [[4], 360]],
+    fleches: [{ c: [180, 78], r: 92, de: 35, a: -20, t: '360°', ou: [313, 92] }, { c: [273, 350], r: 92, de: -20, a: -75, t: '360°' },
+      { c: [92, 180], r: 92, de: -75, a: -125, t: '360°' }, { c: [133, 288], r: 92, de: 120, a: 172, t: '360°' }],
+    txt: "Chacun fait seul un tour complet : rouge, vert et bleu dans le sens inverse des aiguilles d'une montre, noir dans le sens des aiguilles.",
+  } },
+  // bloc 16 : relevé sur l'image de vivelachute.org
+  { n: 16, dep: 'COMPRESSED', arr: 'BOX', n1: true, d: {
+    dep: { p: [[208, 101, 90], [192, 167, 270], [208, 233, 90], [192, 299, 270]],
+      g: ['1R>2Rj.6', '2R>1Rj.6', '2L>3Lj.6', '3L>2Lj.6', '3R>4Rj.6', '4R>3Rj.6'] },
+    inter: { p: [[208, 83, 90], [192, 149, 270], [208, 251, 90], [192, 317, 270]],
+      g: ['1R>2Rj.6', '2R>1Rj.6', '3R>4Rj.6', '4R>3Rj.6'] },
+    arr: { p: [[233, 155, 180], [167, 139, 0], [167, 245, 0], [233, 261, 180]],
+      g: ['1R>2Rj.6', '2R>1Rj.6', '3R>4Rj.6', '4R>3Rj.6', '3L>2Lj.6', '1L>4Lj.6'] },
+    rot: [[[1, 2], -270], [[3, 4], 270]], haut: [1, 2], fluide: true,
+    fleches: [{ c: [200, 116], r: 120, de: 28, a: -22, t: '270°' }, { c: [200, 284], r: 120, de: 158, a: 208, t: '270°' }],
+    txt: "Rouge et vert font ensemble trois quarts de tour dans le sens inverse des aiguilles d'une montre. Bleu et noir font ensemble trois quarts de tour dans le sens des aiguilles. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  // bloc 17 : positions relevées sur l'image de vivelachute.org, mouvement sur l'animation de Fastrax,
+  // tout est tourné pour avoir noir en bas au départ ; vert garde la tête en bas et ne fait que descendre
+  { n: 17, dep: 'DANISH|TEE', arr: 'MURPHY', n1: true, d: {
+    dep: { p: [[134, 128, 0], [200, 145, 180], [266, 128, 0], [200, 251, 0]],
+      g: ['1R>2Rj.6', '3L>2Lj.6', '2R>1Rj.4', '2L>3Lj.4', '4L>1Rj.8', '4R>3Lj.8'] },
+    inter: { p: [[125, 103, 30], [200, 145, 180], [275, 103, -30], [200, 286, 0]],
+      g: ['1R>2Rj.6', '3L>2Lj.6'] },
+    arr: { p: [[131, 207, 90], [200, 304, 180], [269, 207, -90], [200, 124, 180]],
+      g: ['1R>2Rj.6', '3L>2Lj.6', '4R=1L', '4L=3R'] },
+    ref: 2, haut: [4],
+    fleches: [{ c: [200, 286], r: 100, de: -190, a: -130, t: '180°' }, { c: [178, 78], r: 108, de: -188, a: -132, t: '90°' }, { c: [222, 78], r: 108, de: 8, a: -48, t: '90°' }],
+    txt: "Vert descend sans tourner. Rouge et bleu gardent chacun une jambe de vert et descendent avec lui : rouge tourne de 90° à droite, bleu de 90° à gauche. Noir passe au-dessus de la formation en faisant un demi-tour et vient se placer derrière les jambes de vert.",
+  } },
+  // bloc 18 : prises données par l'utilisateur, pas celles de la planche
+  { n: 18, dep: 'ZIRCON', arr: 'ZIRCON', d: {
+    dep: { p: [[232, 110, 180], [232, 196, 0], [168, 204, 180], [168, 290, 0]],
+      g: ['2L>3Lj', '3L>2Lj', '1R>2Lb.0', '1L>2Rb.0', '4L>3Rb.0', '4R>3Lb.0'] },
+    inter: { p: [[284, 109, 180], [284, 195, 0], [116, 205, 180], [116, 291, 0]],
+      g: ['1R>2Lb.0', '1L>2Rb.0', '4L>3Rb.0', '4R>3Lb.0'] },
+    rot: [[[1, 2], 360], [[3, 4], 360]], haut: [1, 2],
+    fleches: [{ c: [284, 152], r: 120, de: 195, a: 242, t: '360°' }, { c: [116, 248], r: 120, de: 15, a: 62, t: '360°' }],
+    txt: "Rouge et vert font ensemble un tour complet dans le sens des aiguilles d'une montre. Bleu et noir font ensemble un tour complet, dans le même sens. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 19, dep: 'RITZ', arr: 'ICEPICK', d: {
+    dep: { p: [[131, 95, 135], [205, 169, 315], [160, 236, 45], [207, 300, 315]],
+      g: ['1R=2L', '1L=2R', '3L>2Lb', '3R>2Lj', '4R>3Rb', '4L>3Rj'] },
+    inter: { p: [[197, 63, 135], [271, 137, 315], [144, 252, 45], [191, 316, 315]],
+      g: ['1R=2L', '1L=2R', '4R>3Rb', '4L>3Rj'] },
+    arr: { p: [[315, 79, 225], [241, 153, 45], [160, 236, 45], [207, 300, 315]],
+      g: ['1R=2L', '1L=2R', '3L>2Lj', '3R>2Rj', '4R>3Rb', '4L>3Rj'] },
+    rot: [[[1, 2], -270], [[3, 4], -360]], haut: [1, 2],
+    fleches: [{ c: [234, 100], r: 120, de: 20, a: -35, t: '270°' }, { c: [168, 284], r: 130, de: 165, a: 115, t: '360°' }],
+    txt: "Rouge et vert font ensemble trois quarts de tour dans le sens inverse des aiguilles d'une montre. Bleu et noir font ensemble un tour complet, dans le même sens. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 20, dep: 'ZIPPER', arr: 'ZIPPER', d: {
+    dep: { p: [[258, 135, 330], [258, 252, 330], [142, 135, 30], [142, 252, 30]],
+      g: ['3R=1L', '4R=2L', '4L>3Rj.1', '2R>1Lj.1'] },
+    inter: { p: [[298, 135, 330], [298, 252, 330], [102, 135, 30], [102, 252, 30]],
+      g: ['4L>3Rj.1', '2R>1Lj.1'] },
+    rot: [[[1, 2], 360], [[3, 4], 360]], haut: [1, 2], fin: 0.7, fluide: true,
+    fleches: [{ c: [102, 193], r: 162, de: -115, a: -68, t: '360°' }, { c: [298, 193], r: 162, de: 65, a: 112, t: '360°' }],
+    txt: "Rouge et vert font ensemble un tour complet dans le sens des aiguilles d'une montre. Bleu et noir font ensemble un tour complet, dans le même sens. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 21, dep: 'ZIGZAG', arr: 'MARQUIS', d: {
+    dep: { p: [[190, 99, 135], [237, 163, 225], [163, 237, 45], [210, 301, 315]],
+      g: ['2R=3L', '2L=3R', '1R>2Rb', '1L>2Rj', '4R>3Rb', '4L>3Rj'] },
+    inter: { p: [[221, 76, 135], [268, 140, 225], [132, 260, 45], [179, 324, 315]],
+      g: ['1R>2Rb', '1L>2Rj', '4R>3Rb', '4L>3Rj'] },
+    arr: { p: [[127, 116, 135], [174, 180, 225], [226, 220, 45], [273, 284, 315]],
+      g: ['2L>3Lj', '3L>2Lj', '1R>2Rb', '1L>2Rj', '4R>3Rb', '4L>3Rj'] },
+    rot: [[[1, 2], 360], [[3, 4], 360]], haut: [1, 2],
+    fleches: [{ c: [245, 108], r: 134, de: -50, a: -5, t: '360°' }, { c: [155, 292], r: 134, de: 130, a: 175, t: '360°' }],
+    txt: "Rouge et vert font ensemble un tour complet dans le sens des aiguilles d'une montre. Bleu et noir font ensemble un tour complet, dans le même sens. Rouge et vert passent au-dessus de bleu et noir.",
+  } },
+  { n: 22, dep: 'TEE', arr: 'CHINESE|TEE', d: {
+    dep: { p: [[221, 113, 225], [160, 160, 315], [113, 221, 45], [241, 241, 315]],
+      g: ['1R>2Rb', '1L>2Rj', '3L>2Lb', '3R>2Lj', '4L>2Lj.8', '4R>2Rj.8'] },
+    inter: { p: [[317, 83, 225], [160, 160, 315], [83, 317, 45], [241, 241, 315]],
+      g: ['4L>2Lj.8', '4R>2Rj.8'] },
+    arr: { p: [[212, 120, 135], [160, 160, 315], [120, 212, 135], [241, 241, 315]],
+      g: ['1R>2Rj', '2R>1Rj', '3L>2Lj', '2L>3Lj', '4L>2Lj.8', '4R>2Rj.8'] },
+    rot: [[[1], 270], [[2, 4], 360], [[3], -270]], haut: [1, 3], fin: 0.5, fluide: true,
+    fleches: [{ c: [317, 83], r: 100, de: 170, a: 215, t: '270°' }, { c: [83, 317], r: 100, de: -80, a: -125, t: '270°' },
+      { c: [203, 203], r: 120, de: -13, a: 26, t: '360°' }],
+    txt: "Vert et noir font ensemble un tour complet dans le sens des aiguilles d'une montre. Rouge fait seul trois quarts de tour dans le même sens, bleu trois quarts de tour dans le sens inverse. Rouge et bleu passent au-dessus de vert et noir.",
+  } },
+];
