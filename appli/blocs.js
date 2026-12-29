@@ -54,9 +54,9 @@ const VR4_BLOCS = [
       g: ['2L>1Lj.7', '2R>1Rj.7', '3L>2Lj.6', '4R>2Rj.6', '3R=4L'] },
     inter: { p: [[200, 56, 0], [200, 213, 0], [149, 338, 60], [263, 330, 285]],
       g: ['3L>2Lj.6', '4R>2Rj.6', '3R=4L'] },
-    rot: [[[1], 360], [[2, 3, 4], -360]], haut: [1],
-    fleches: [{ c: [200, 56], r: 96, de: -38, a: 38, t: '360°' }, { c: [204, 294], r: 132, de: -10, a: -55, t: '360°' }],
-    txt: "Rouge fait un tour complet dans le sens des aiguilles d'une montre. Vert, bleu et noir font ensemble un tour complet dans le sens inverse. Rouge passe au-dessus des trois autres.",
+    rot: [[[1], -360], [[2, 3, 4], 360]], haut: [1],
+    fleches: [{ c: [200, 56], r: 96, de: 38, a: -38, t: '360°' }, { c: [204, 294], r: 132, de: -55, a: -10, t: '360°' }],
+    txt: "Rouge fait un tour complet dans le sens inverse des aiguilles d'une montre. Vert, bleu et noir font ensemble un tour complet dans le sens horaire.",
   } },
   // bloc 5 : positions relevées sur l'image de vivelachute.org, croisement sur l'animation de Fastrax,
   // vu en tournant d'un quart de tour à droite pour arriver dans le même sens que sur l'image
