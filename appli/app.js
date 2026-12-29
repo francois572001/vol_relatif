@@ -12,7 +12,7 @@ const vue = $('#vue');
 
 /* ---------- Données enregistrées sur l'appareil ---------- */
 const CLE = 'vol-relatif/1';
-const etat = { discipline: 'VR4', niveau: 'N2', programmes: { VR3: [], VR4: [] }, sujet: 'figures', questions: 10, choix: 4, fond: 'blanc' };
+const etat = { discipline: 'VR4', niveau: 'N2', programmes: { VR3: [], VR4: [] }, sujet: 'figures', questions: 10, choix: 4, fond: 'blanc', orientation: 0 };
 try {
   const lu = JSON.parse(localStorage.getItem(CLE)) || {};
   if (lu.programme) lu.programmes = { VR4: lu.programme }; // enregistré avant l'ajout du VR3
@@ -26,11 +26,14 @@ try {
   if (lu.niveau === 'N1') etat.niveau = 'N1';
   if (lu.sujet === 'blocs') etat.sujet = 'blocs';
   if (lu.fond === 'ciel') etat.fond = 'ciel';
+  if ([1, 2, 3, 4].includes(lu.orientation)) etat.orientation = lu.orientation;
 } catch { /* première ouverture ou stockage indisponible */ }
 const programme = () => etat.programmes[etat.discipline];
 function choisir(d) { etat.discipline = d; FIGS = FIGURES[d]; }
 choisir(etat.discipline);
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* stockage indisponible */ } };
+Dessin.regler(etat.orientation);
+const COULEURS = ['#f0291c', '#25c42e', '#1877e6', '#1c1d20']; // chuteurs 1 à 4
 const appliquerFond = () => document.body.classList.toggle('ciel', etat.fond === 'ciel');
 
 // Boutons VR3 / VR4, communs aux trois écrans
@@ -60,7 +63,7 @@ function ecranFigure(d, k) {
       <button class="btn fort" id="ajout"></button>
       <button class="btn" data-va="${voisin(1)}" aria-label="Figure suivante">${voisin(1)} &#8594;</button>
     </div>
-    <p class="legende">${['#f0291c', '#25c42e', '#1877e6', '#1c1d20'].slice(0, f.p.length).map((c, n) => `<span><i style="background:${c}"></i>Chuteur ${n + 1}</span>`).join('')}</p>`;
+    <p class="legende">${COULEURS.slice(0, f.p.length).map((c, n) => `<span><i style="background:${c}"></i>Chuteur ${n + 1}</span>`).join('')}</p>`;
   const b = $('#ajout');
   const libelle = () => { b.textContent = programme().includes(f.k) ? 'Retirer du programme' : 'Ajouter au programme'; };
   libelle();
@@ -96,7 +99,7 @@ function ecranBlocs() {
   entete('Blocs VR4');
   const liste = blocsDuNiveau();
   vue.innerHTML = `${boutonsNiveau()}
-    <p class="doux centre">${liste.length} blocs en ${etat.niveau}</p>
+    <p class="doux centre">${liste.length} blocs en ${etat.niveau}${etat.niveau === 'N1' ? `, dont ${liste.filter(b => b.n1).length} <span class="n1">encadrés en violet</span> : seulement en N1` : ''}</p>
     <div class="grille">${liste.map(b => b.d
       ? `<a class="case" href="#/bloc/${b.n}" aria-label="Bloc ${b.n}, ${nomBloc(b)}">${Dessin.bloc(b, 'depart')}</a>`
       : `<div class="case absent"><b>${b.n}</b><span>${nomBloc(b)}</span><small>À venir</small></div>`).join('')}</div>`;
@@ -357,6 +360,10 @@ function ecranPlus() {
     <section class="carte"><h2>Fond des figures</h2><div class="bascule">
       <button class="btn" data-fond="blanc" aria-pressed="${etat.fond === 'blanc'}">Blanc</button>
       <button class="btn" data-fond="ciel" aria-pressed="${etat.fond === 'ciel'}">Ciel</button></div></section>
+    <section class="carte"><h2>Orientation des figures et des blocs</h2>
+      <div class="bascule orient" role="group" aria-label="Orientation"><button class="btn" data-orient="0" aria-pressed="${!etat.orientation}">Standard</button>
+      ${COULEURS.map((c, i) => `<button class="btn" data-orient="${i + 1}" aria-pressed="${etat.orientation === i + 1}" aria-label="Chuteur ${i + 1}"><i style="background:${c}"></i>${i + 1}</button>`).join('')}</div>
+      <p class="doux petit">Standard : comme les documents de la fédération. 1, 2, 3 ou 4 : ce chuteur a la tête en haut, au départ pour les blocs. Le VR3 reste en standard avec le 4.</p></section>
     ${installee ? '' : `<section class="carte"><h2>Installer l'application</h2>
       ${invite ? '<button class="btn fort" id="inst">Installer</button>' : `
       <p><b>Android</b> : dans Chrome, menu &#8942;, puis « Installer l'application ».</p>
@@ -375,6 +382,7 @@ function ecranPlus() {
       <p class="doux" id="etatMaj" role="status">L'application fonctionne sans internet et se met à jour quand une connexion est disponible.</p>
       <button class="btn" id="chercher">Rechercher une mise à jour</button></section>`;
   vue.querySelectorAll('[data-fond]').forEach(b => { b.onclick = () => { etat.fond = b.dataset.fond; garder(); appliquerFond(); ecranPlus(); }; });
+  vue.querySelectorAll('[data-orient]').forEach(b => { b.onclick = () => { etat.orientation = +b.dataset.orient; Dessin.regler(etat.orientation); garder(); const y = scrollY; ecranPlus(); scrollTo(0, y); $(`[data-orient="${etat.orientation}"]`).focus(); }; });
   if (invite && !installee) $('#inst').onclick = async () => { const i = invite; invite = null; await i.prompt(); if (location.hash === '#/plus') afficher(); };
   $('#chercher').onclick = async () => {
     const dire = t => { const e = $('#etatMaj'); if (e) e.textContent = t; };

@@ -7,11 +7,13 @@
        "3L>2Rj"  main gauche de 3 sur la jambe droite de 2
        "3R>4Lb"  main droite de 3 sur le bras gauche de 4
        "4R>2Rj.7"  impose l'endroit de la prise : 0 = genou (ou coude), 1 = pied (ou main)
-   m : facultatif, position d'une main libre en [avant, côté] par rapport au corps. */
+   m : facultatif, position d'une main libre en [avant, côté] par rapport au corps.
+   c : facultatif, ce qui est placé exactement sur la croix : une main, par exemple "3R", ou "milieu" des chuteurs
+   e : facultatif, avec c : taille voulue, réduite s'il le faut pour ne pas toucher le texte (0.94 par défaut à quatre) */
 const VR4_FIGURES = [
   { k: 'A', n: 'UNIPOD', p: [[199, 93, 180], [198, 200, 0], [115, 273, 90], [187, 335, 0]],
     g: ['1R=2L', '1L=2R', '3L>2Lj', '3R>4Lb', '4R>2Rj.7'], m: { '4L': [33, -20] } },
-  { k: 'B', n: 'STAIRSTEP DIAMOND', p: [[213, 137, 90], [309, 207, 270], [91, 197, 100], [190, 268, 260]],
+  { k: 'B', n: 'STAIRSTEP DIAMOND', p: [[211, 134, 90], [309, 200, 270], [91, 200, 90], [189, 266, 270]],
     g: ['1R=2R', '2L>4Rj', '3L>1Rj', '3R=4R'] },
   { k: 'C', n: 'MURPHY FLAKE', p: [[190, 50, 0], [273, 128, 270], [198, 188, 0], [198, 318, 0]],
     g: ['2R>1Rj.0', '2L>3Rb.0', '3L>1Lj', '4L>3Lj', '4R>3Rj'], m: { '3R': [42, 22] } },
@@ -20,13 +22,13 @@ const VR4_FIGURES = [
   { k: 'E', n: 'MEEKER', p: [[223, 120, 85], [250, 198, 230], [135, 202, 55], [166, 282, 265]],
     g: ['1R>2Rj.15', '2R=3R', '2L>4Rj.75', '3L>1Rj.75', '4R>3Rj.0'] },
   { k: 'F', n: 'OPEN ACCORDIAN', p: [[157, 85, 222], [250, 193, 225], [130, 210, 48], [273, 308, 0]],
-    g: ['1L=3L', '3R=2R', '2L=4L'] },
+    g: ['1L=3L', '3R=2R', '2L=4L'], c: '3R' },
   { k: 'G', n: 'CATACCORD', p: [[200, 101, 90], [192, 166, 270], [203, 245, 0], [203, 375, 0]],
     g: ['1R>2Rj', '2R>1Rj', '3L>2Lb', '3R>2Lj', '4L>3Lj', '4R>3Rj'] },
   { k: 'H', n: 'BOW', p: [[212, 92, 90], [247, 180, 342], [155, 180, 20], [203, 290, 0]],
     g: ['3L>1Rj', '2R>1Rb', '3R=2L', '4L>3Rj', '4R>2Lj'] },
   { k: 'J', n: 'DONUT', p: [[195, 118, 90], [272, 214, 180], [104, 200, 0], [185, 294, 270]],
-    g: ['1R>2Rj', '2R>4Rj', '4R>3Rj', '3R>1Rj'] },
+    g: ['1R>2Rj', '2R>4Rj', '4R>3Rj', '3R>1Rj'], c: 'milieu', e: 1.08 },
   { k: 'K', n: 'HOOK', p: [[240, 107, 90], [227, 188, 0], [141, 290, 117], [215, 303, 16]],
     g: ['2L>1Rj', '2R>1Rb', '4L>2Lj', '4R>2Rj', '3L>4Lb', '3R>4Lj'] },
   { k: 'L', n: 'ADDER', p: [[190, 98, 45], [266, 274, 270], [112, 177, 45], [162, 239, 313]],
@@ -169,8 +171,15 @@ const Dessin = (() => {
   // Nom sur une ou deux lignes, en bas à droite
   const CORPS = 27, LIGNE = 29;
   const lignes = (n = '') => n.includes('|') ? n.split('|') : n.length > 11 && n.includes(' ') ? n.split(' ') : [n];
+  // largeur d'un nom en Arial gras (en millièmes du corps, 722 pour les autres lettres)
+  const LARGEURS = { I: 278, J: 556, ' ': 278, F: 611, L: 611, T: 611, Z: 611, E: 667, P: 667, S: 667, V: 667, X: 667, Y: 667, G: 778, O: 778, Q: 778, M: 833, W: 944 };
+  const largeur = s => [...s].reduce((l, c) => l + (LARGEURS[c] || 722), 0) * CORPS / 1000;
   // reduc : taille du nom, plus petite pour les blocs
   function zones(fig, reduc = 1) {
+    if ((fig.c || fig.origine) && fig.n) { // figure centrée sur la croix ou tournée : au plus près du texte, ligne par ligne
+      const l = lignes(fig.n);
+      return [[0, 0, 42, 46], ...l.map((s, i) => { const y = 388 - (l.length - 1 - i) * LIGNE; return [385 - largeur(s), y - 24, 400, y + 4]; })];
+    }
     const l = lignes(fig.n), w = Math.max(...l.map(s => s.length)) * 19 * reduc + 14;
     return [[0, 0, String(fig.k).length > 1 ? 62 : 42, 46], [400 - w, 400 - l.length * LIGNE * reduc - 12, 400, 400]].slice(0, fig.n ? 2 : 1);
   }
@@ -188,27 +197,67 @@ const Dessin = (() => {
     }
     return o;
   }
-  function libre(ds, dx, dy, e, zs) {
-    for (const [p, r0] of ds) {
-      const x = 200 + (p[0] - 200) * e + dx, y = 200 + (p[1] - 200) * e + dy, r = r0 * e + 3;
-      if (x < r + 3 || y < r + 3 || x > 397 - r || y > 397 - r) return false;
-      for (const z of zs) {
-        const cx = Math.max(z[0], Math.min(x, z[2])), cy = Math.max(z[1], Math.min(y, z[3]));
-        if (Math.hypot(x - cx, y - cy) < r) return false;
-      }
-    }
-    return true;
-  }
   const pas = [];
   for (let x = -18; x <= 18; x += 3) for (let y = -42; y <= 42; y += 3) pas.push([x, y]);
   pas.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
   // vues : liste de [disques, zones interdites] qui doivent toutes tenir avec le même cadrage
   function cadrer(vues, max) {
+    // bords : seuls comptent les disques extrêmes ; zones : seuls ceux qui peuvent les atteindre
+    let g = 1e9, d = -1e9, h = 1e9, b = -1e9;
+    for (const [ds] of vues) for (const [q, r] of ds) {
+      g = Math.min(g, q[0] - 200 - r); d = Math.max(d, q[0] - 200 + r); h = Math.min(h, q[1] - 200 - r); b = Math.max(b, q[1] - 200 + r);
+    }
     for (let e = max; e > 0.4; e -= 0.01) {
-      const s = pas.find(([x, y]) => vues.every(([ds, zs]) => libre(ds, x, y, e, zs)));
+      const place = pas.filter(([x, y]) => g * e + x >= -194 && h * e + y >= -194 && d * e + x <= 194 && b * e + y <= 194);
+      if (!place.length) continue;
+      const genants = [];
+      for (const [ds, zs] of vues) for (const [q, r0] of ds) {
+        const x = 200 + (q[0] - 200) * e, y = 200 + (q[1] - 200) * e, r = r0 * e + 3;
+        for (const z of zs) if (x > z[0] - r - 18 && x < z[2] + r + 18 && y > z[1] - r - 42 && y < z[3] + r + 42) genants.push([x, y, r, z]);
+      }
+      const s = place.find(([dx, dy]) => genants.every(([x, y, r, z]) => {
+        const cx = Math.max(z[0], Math.min(x + dx, z[2])), cy = Math.max(z[1], Math.min(y + dy, z[3]));
+        return Math.hypot(x + dx - cx, y + dy - cy) >= r;
+      }));
       if (s) return { e, dx: s[0], dy: s[1] };
     }
     return { e: 0.4, dx: 0, dy: 0 };
+  }
+  // Vue tournée : l'image standard pivote autour de la croix, sans se décaler.
+  // Si elle sort de la case ou touche la lettre ou le nom, elle rétrécit vers la croix.
+  function cadrerTourne(vues, std, angle) {
+    const [x, y] = tournerPoint([200 + std.dx, 200 + std.dy], angle);
+    for (let z = 1; ; z -= 0.01) {
+      const c = { e: std.e * z, dx: (x - 200) * z, dy: (y - 200) * z };
+      if (z < 0.5 || vues.every(([ds, zs]) => ds.every(([q, r0]) => {
+        const px = 200 + (q[0] - 200) * c.e + c.dx, py = 200 + (q[1] - 200) * c.e + c.dy, r = r0 * c.e;
+        return px >= r + 4 && py >= r + 4 && px <= 396 - r && py <= 396 - r
+          && zs.every(n => Math.hypot(px - Math.max(n[0], Math.min(px, n[2])), py - Math.max(n[1], Math.min(py, n[3]))) >= r);
+      }))) return c;
+    }
+  }
+
+  /* ---------- Orientation : 0 = documents de la fédération, 1 à 4 = ce chuteur a la tête en haut ---------- */
+  let orientation = 0;
+  const tournes = [new Map(), new Map(), new Map(), new Map(), new Map()];
+  const tournerPoint = ([x, y], a) => {
+    const h = a * Math.PI / 180, c = Math.cos(h), s = Math.sin(h);
+    return [200 + (x - 200) * c - (y - 200) * s, 200 + (x - 200) * s + (y - 200) * c];
+  };
+  const tournerFig = (f, a) => ({ ...f, origine: f, angle: a, p: f.p.map(([x, y, cap]) => [...tournerPoint([x, y], a), cap + a]) });
+  // f : figure ou bloc. Un bloc garde le même angle du départ à l'arrivée, celui du chuteur au départ.
+  function orienter(f) {
+    const chute = (f.d ? f.d.dep : f).p[orientation - 1];
+    if (!chute || !chute[2]) return f; // standard, pas de n° 4 en VR3, ou tête déjà en haut
+    const deja = tournes[orientation];
+    if (!deja.has(f)) {
+      const a = -chute[2], d = f.d;
+      deja.set(f, !d ? tournerFig(f, a) : { ...f, origine: f, angle: a, d: {
+        ...d, dep: tournerFig(d.dep, a), inter: tournerFig(d.inter, a), ...(d.arr && { arr: tournerFig(d.arr, a) }),
+        fleches: d.fleches.map(x => ({ ...x, tourne: true, c: tournerPoint(x.c, a), de: x.de + a, a: x.a + a, ...(x.ou && { ou: tournerPoint(x.ou, a) }) })),
+      } });
+    }
+    return deja.get(f);
   }
 
   const n1 = v => Math.round(v * 10) / 10;
@@ -248,17 +297,24 @@ const Dessin = (() => {
 
   const memo = new Map();
   function calcul(fig) {
-    if (!memo.has(fig)) { const r = poser(fig); memo.set(fig, { ...r, cadre: cadrer([[disques(r.eq), zones(fig)]], ECHELLE(r.eq.length)) }); }
+    if (!memo.has(fig)) {
+      const r = poser(fig), vues = [[disques(r.eq), zones(fig)]];
+      const e = fig.e || ECHELLE(r.eq.length), moy = i => fig.p.reduce((s, q) => s + q[i], 0) / fig.p.length;
+      const pivot = fig.c === 'milieu' ? [moy(0), moy(1)] : fig.c && r.eq[fig.c[0] - 1][fig.c[1]].main;
+      memo.set(fig, { ...r, cadre: fig.origine ? cadrerTourne(vues, calcul(fig.origine).cadre, fig.angle)
+        : pivot ? cadrerTourne(vues, { e, dx: (200 - pivot[0]) * e, dy: (200 - pivot[1]) * e }, 0) : cadrer(vues, e) });
+    }
     return memo.get(fig);
   }
 
   /* options : titre = false masque la lettre et le nom (questions) */
   function svg(fig, { titre = true } = {}) {
+    fig = orienter(fig);
     const { eq, cadre } = calcul(fig);
     return image(fig, eq, cadre, { titre });
   }
 
-  function image(fig, eq, { e, dx, dy }, { titre = true, reduc = 1, dessus = '', genre = 'Figure', haut, niveau = 1 } = {}) {
+  function image(fig, eq, { e, dx, dy }, { titre = true, reduc = 1, dessus = '', genre = 'Figure', haut, niveau = 1, cadreN1 = false } = {}) {
     // haut : numéros des chuteurs qui passent au-dessus des autres ; ils sont dessinés après, avec une ombre plus décalée (niveau de 0 à 1)
     const couche = (garder, ox, oy, op) => {
       const q = f => eq.map((m, i) => garder(i + 1) ? f(m, i) : '').join('');
@@ -273,7 +329,8 @@ const Dessin = (() => {
       + `<path class="fig-croix" d="M200 0V400M0 200H400M0 0L400 400M400 0L0 400" stroke-width="4"/>`
       + `<g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(${n1(200 - 200 * e + dx)} ${n1(200 - 200 * e + dy)}) scale(${n1(e * 100) / 100})">`
       + (haut ? couche(n => !haut.includes(n), 4, 5, '.2') + couche(n => haut.includes(n), n1(4 + 5 * niveau), n1(5 + 7 * niveau), n1(20 + 10 * niveau) / 100) : couche(() => true, 4, 5, '.2')) + dessus + `</g>`
-      + texte + `<rect x="2" y="2" width="396" height="396" fill="none" stroke="#000" stroke-width="4"/></svg>`;
+      + texte + (titre && cadreN1 ? `<rect class="cadre-n1" x="3.5" y="3.5" width="393" height="393" fill="none" stroke="#8e24aa" stroke-width="7"/></svg>`
+        : `<rect x="2" y="2" width="396" height="396" fill="none" stroke="#000" stroke-width="4"/></svg>`);
   }
   /* ---------- Blocs : départ, inter, arrivée et séquence animée ---------- */
   const REDUC = 0.82, DUREES = [900, 1000, 3800, 1600]; // départ, écartement, rotations (avec rapprochement à la fin), arrivée
@@ -350,7 +407,8 @@ const Dessin = (() => {
   }
 
   const surArc = (f, a, r = f.r) => [f.c[0] + r * Math.cos(rad(a)), f.c[1] + r * Math.sin(rad(a))];
-  const texteArc = f => f.ou || surArc(f, (f.de + f.a) / 2, f.r + 30);
+  // vue tournée : le texte reste horizontal, il lui faut plus de place à côté d'une flèche verticale
+  const texteArc = f => f.ou || surArc(f, (f.de + f.a) / 2, f.r + 30 + (f.tourne ? 12 * Math.abs(Math.cos(rad((f.de + f.a) / 2))) : 0));
   function fleche(f) {
     const s = Math.sign(f.a - f.de), pts = [], de = f.de + (f.deux ? s * 6 : 0);
     for (let i = 0; i <= 24; i++) pts.push(surArc(f, de + (f.a - s * 6 - de) * i / 24));
@@ -372,16 +430,21 @@ const Dessin = (() => {
     for (let i = 0; i <= 12; i++) vues.push([disques(monter(ref ? pivoter(k, b.d, i / 12) : tourner(k[1], rot, i / 12, orbite))), zone('(INTER)')]);
     for (let i = 1; i <= 12; i++) vues.push([disques(monter(pivoter(k, b.d, fin + (1 - fin) * i / 12))), zone('(INTER)')]);
     const df = [];
-    for (const f of fleches) { for (let i = 0; i <= 8; i++) df.push([surArc(f, f.de + (f.a - f.de) * i / 8), 10]); df.push([texteArc(f), 24]); }
+    for (const f of fleches) { for (let i = 0; i <= 8; i++) df.push([surArc(f, f.de + (f.a - f.de) * i / 8), 10]); 
+      const c = texteArc(f);
+      if (!f.tourne) df.push([c, 24]);
+      else if (f.t) df.push([[c[0] - 16, c[1]], 18], [[c[0] + 16, c[1]], 18]);
+    }
     vues.push([df, zone('(INTER)')]);
-    const r = { k, cadre: cadrer(vues, ECHELLE(4)) };
+    const r = { k, cadre: b.origine ? cadrerTourne(vues, calculBloc(b.origine).cadre, b.angle) : cadrer(vues, ECHELLE(4)) };
     memo.set(b, r);
     return r;
   }
-  const imageBloc = (b, titre, nom, pose, dessus, haut, niveau) => image({ k: b.n, n: nom }, monter(pose), calculBloc(b).cadre, { titre, reduc: REDUC, dessus, genre: 'Bloc', haut, niveau });
+  const imageBloc = (b, titre, nom, pose, dessus, haut, niveau) => image({ k: b.n, n: nom }, monter(pose), calculBloc(b).cadre, { titre, reduc: REDUC, dessus, genre: 'Bloc', haut, niveau, cadreN1: b.n1 }); // encadré violet : bloc proposé seulement en N1, masqué dans une question du quiz
 
   // etape : 'depart', 'inter' ou 'arrivee' ; titre : false cache le numéro et le nom (quiz)
   function bloc(b, etape, titre = true) {
+    b = orienter(b);
     const { k } = calculBloc(b);
     if (etape === 'depart') return imageBloc(b, titre, b.dep, k[0]);
     if (etape === 'arrivee') return imageBloc(b, titre, b.arr, k[3]);
@@ -390,14 +453,15 @@ const Dessin = (() => {
   const dureeBloc = DUREES.reduce((a, b) => a + b);
   // Image de la séquence complète à l'instant ms
   function sequence(b, ms, titre = true) {
-    const { k } = calculBloc(b);
     let i = 0;
     while (i < 3 && ms >= DUREES[i]) ms -= DUREES[i++];
-    const t = doux(Math.min(1, ms / DUREES[i]));
     if (i === 0) return bloc(b, 'depart', titre);
     if (i === 3) return bloc(b, 'arrivee', titre);
+    b = orienter(b);
+    const { k } = calculBloc(b);
+    const t = doux(Math.min(1, ms / DUREES[i]));
     return imageBloc(b, titre, '(INTER)', i === 1 ? melanger(k[0], k[1], t) : pivoter(k, b.d, t), '', i === 2 ? b.d.haut : undefined, doux(Math.min(1, t / 0.1, (1 - t) / 0.1)));
   }
 
-  return { svg, calcul, bloc, sequence, dureeBloc, calculBloc };
+  return { svg, calcul, bloc, sequence, dureeBloc, calculBloc, orienter, regler: n => { orientation = n; } };
 })();

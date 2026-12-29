@@ -75,6 +75,14 @@ p { margin: 0 0 10px; }
 .etapes [data-etape=sequence] { grid-column: 1 / -1; }
 .etapes [aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 
+.orient { flex-wrap: wrap; }
+.orient .btn { padding: 8px 4px; }
+.orient [data-orient="0"] { flex: 1 0 100%; }
+.orient i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; border: 1px solid var(--muted); vertical-align: -1px; }
+
+.n1 { color: #8e24aa; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .n1 { color: #d58ae6; } }
+
 /* programme */
 .carte h3 { font-size: 14px; margin: 14px 0 6px; }
 .carte .disc { margin: 0 0 8px; max-width: none; }
