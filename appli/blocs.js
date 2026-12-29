@@ -48,15 +48,17 @@ const VR4_BLOCS = [
     fleches: [{ c: [194, 71], r: 95, de: 210, a: 160, t: '540°' }, { c: [200, 255], r: 138, de: 12, a: -30, t: '180°' }],
     txt: "Rouge fait seul un tour et demi dans le sens inverse des aiguilles d'une montre. Vert, bleu et noir font ensemble un demi-tour, dans le même sens. Rouge passe au-dessus des trois autres.",
   } },
-  // bloc 4 : relevé sur l'image de vivelachute.org, pas sur la planche
+  // bloc 4 : rouge et vert relevés sur l'image de vivelachute.org ; bleu et noir placés comme dans la figure A,
+  // avec 100° entre eux et une double prise juste après les coudes (demande de l'utilisateur).
+  // -.1245 : main gauche de bleu juste au-dessus du genou, au même endroit que dans la figure A
   { n: 4, dep: 'MONOPOD', arr: 'MONOPOD', d: {
-    dep: { p: [[200, 72, 0], [200, 197, 0], [149, 322, 60], [263, 314, 285]],
-      g: ['2L>1Lj.7', '2R>1Rj.7', '3L>2Lj.6', '4R>2Rj.6', '3R=4L'] },
-    inter: { p: [[200, 56, 0], [200, 213, 0], [149, 338, 60], [263, 330, 285]],
-      g: ['3L>2Lj.6', '4R>2Rj.6', '3R=4L'] },
+    dep: { p: [[200, 72, 0], [200, 197, 0], [117, 270, 90], [195, 331, 350]],
+      g: ['2L>1Lj.7', '2R>1Rj.7', '3L>2Lj-.1245', '4R>2Rj.7', '3R>4Lb.25', '4L>3Rb.25'] },
+    inter: { p: [[200, 56, 0], [200, 213, 0], [117, 286, 90], [195, 347, 350]],
+      g: ['3L>2Lj-.1245', '4R>2Rj.7', '3R>4Lb.25', '4L>3Rb.25'] },
     rot: [[[1], -360], [[2, 3, 4], 360]], haut: [1],
-    fleches: [{ c: [200, 56], r: 96, de: 38, a: -38, t: '360°' }, { c: [204, 294], r: 132, de: -55, a: -10, t: '360°' }],
-    txt: "Rouge fait un tour complet dans le sens inverse des aiguilles d'une montre. Vert, bleu et noir font ensemble un tour complet dans le sens horaire.",
+    fleches: [{ c: [200, 56], r: 96, de: 38, a: -38, t: '360°' }, { c: [200, 300], r: 100, de: -52, a: 4, t: '360°' }],
+    txt: "Rouge fait un tour complet dans le sens inverse des aiguilles d'une montre. Vert, bleu et noir font ensemble un tour complet dans le sens horaire. Bleu et noir (3 et 4) ont un double grip.",
   } },
   // bloc 5 : positions relevées sur l'image de vivelachute.org, croisement sur l'animation de Fastrax,
   // vu en tournant d'un quart de tour à droite pour arriver dans le même sens que sur l'image
